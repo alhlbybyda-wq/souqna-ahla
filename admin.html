@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة سوقنا أحلى</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3efe4;color:#12352b}
+  header{background:#064e3b;color:#fff;padding:22px 16px;text-align:center;border-radius:0 0 24px 24px}
+  header h1{margin:0;font-size:30px}
+  header h1 .gold{color:#f2c14e}
+  header p{margin:6px 0 0;opacity:.92}
+  main{max-width:760px;margin:0 auto;padding:16px 12px 90px}
+  .card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  label{display:block;font-weight:700;margin:0 0 8px}
+  input[type=password],input[type=search]{width:100%;padding:15px;border:1.5px solid #cfd8d2;border-radius:14px;font-size:18px;background:#fff}
+  button{font-family:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 16px;font-size:17px;font-weight:800}
+  button:disabled{opacity:.55;cursor:wait}
+  .primary{width:100%;background:#f2c14e;color:#12352b;margin-top:14px}
+  .green{background:#067a55;color:#fff}
+  .red{background:#b42318;color:#fff}
+  .gray{background:#e7ece9;color:#12352b}
+  .dark{background:#064e3b;color:#fff}
+  .hidden{display:none!important}
+  .msg{padding:13px 15px;border-radius:14px;margin:12px 0;line-height:1.7;display:none}
+  .msg.err{display:block;background:#fdecea;color:#8a1c12}
+  .msg.ok{display:block;background:#e6f4ec;color:#075c3d}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+  .tabs button{background:#fff;color:#12352b;padding:12px 4px;font-size:15px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+  .tabs button.active{background:#064e3b;color:#fff}
+  .tabs .n{display:block;font-size:20px;margin-top:2px}
+  .toolbar{display:flex;gap:8px;margin:12px 0}
+  .toolbar input{flex:1}
+  .ad h2{margin:4px 0 8px;font-size:22px;line-height:1.5}
+  .meta{line-height:1.9;color:#33524a}
+  .desc{white-space:pre-wrap;line-height:1.8;background:#f7f5ee;border-radius:14px;padding:12px;margin:10px 0}
+  .photos{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+  .photos img{width:150px;height:150px;object-fit:cover;border-radius:14px;flex:0 0 auto;background:#e7ece9}
+  .badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:14px;font-weight:800;background:#fff3cd;color:#7a5a00}
+  .badge.approved{background:#dcf2e5;color:#075c3d}
+  .badge.rejected{background:#fdecea;color:#8a1c12}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .actions .wide{grid-column:1/-1}
+  .contact{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+  .contact a{text-align:center;text-decoration:none;border-radius:14px;padding:13px;font-weight:800;background:#e6f4ec;color:#075c3d}
+  .empty{text-align:center;padding:34px 16px;line-height:1.9}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .small{font-size:14px;color:#5b7169;line-height:1.7}
+  @media(max-width:520px){.tabs{grid-template-columns:repeat(2,1fr)}header h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>إدارة سوقنا <span class="gold">أحلى</span></h1>
+  <p>التدقيق والموافقة على الإعلانات</p>
+</header>
+
+<main>
+  <section id="loginBox" class="card">
+    <label for="code">رمز الإدارة</label>
+    <input id="code" type="password" autocomplete="current-password" placeholder="حط رمزك السري هون">
+    <button id="loginBtn" class="primary">دخول الإدارة</button>
+    <p class="small">هاد الرمز إلك بس. لا تبعتو لحدا، ولا تصوّر الشاشة وهو مكتوب.</p>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="topbar">
+      <strong id="hello">أهلاً فيك يا مدير 🌹</strong>
+      <button id="logoutBtn" class="gray">خروج</button>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="pending" class="active">قيد المراجعة<span class="n" id="nPending">–</span></button>
+      <button data-tab="approved">معتمدة<span class="n" id="nApproved">–</span></button>
+      <button data-tab="rejected">مرفوضة<span class="n" id="nRejected">–</span></button>
+      <button data-tab="lost">مفقودات<span class="n" id="nLost">–</span></button>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="ابحث بالعنوان أو الرقم...">
+      <button id="refreshBtn" class="dark">تحديث</button>
+    </div>
+
+    <div id="panelMsg" class="msg"></div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://tbomjhcimuianfvafomm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kg9D_ykeyXme2GYX0lMpIw_0qDbj8FF";
+
+let adminCode = sessionStorage.getItem("souqna_admin_code") || "";
+let currentTab = "pending";
+let currentItems = [];
+
+const $ = id => document.getElementById(id);
+
+function esc(v){
+  return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function rpc(name, params){
+  const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(params)
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch(e) {}
+  if(!res.ok){
+    const m = (data && (data.message || data.hint || data.details)) || text || ("خطأ " + res.status);
+    throw new Error(m);
+  }
+  return data;
+}
+
+function friendlyError(e){
+  const m = String(e.message || e);
+  if(m.includes("رمز الإدارة غلط")) return "رمز الإدارة غلط. تأكد منو وجرّب مرة تانية.";
+  if(m.includes("admin_counts") || m.includes("admin_list") || m.includes("Could not find the function") || m.includes("PGRST202"))
+    return "لسا ما انعمل إعداد الإدارة بقاعدة البيانات. لازم ينشغّل كود إعداد الإدارة بـ Supabase بالأول.";
+  if(m.includes("Failed to fetch")) return "ما في اتصال. تأكد من النت وجرّب مرة تانية.";
+  return "صار خطأ: " + m;
+}
+
+function showMsg(id, text, ok){
+  const el = $(id);
+  el.textContent = text;
+  el.className = "msg " + (ok ? "ok" : "err");
+}
+function hideMsg(id){ $(id).className = "msg"; $(id).textContent = ""; }
+
+function imageUrls(images){
+  let arr = images;
+  if(typeof arr === "string"){ try { arr = JSON.parse(arr); } catch(e){ arr = arr ? [arr] : []; } }
+  if(!Array.isArray(arr)) return [];
+  return arr.map(x => {
+    let u = typeof x === "string" ? x : (x && (x.url || x.publicUrl || x.public_url || x.src || x.path));
+    if(!u) return "";
+    u = String(u);
+    if(/^https?:\/\//i.test(u) || u.startsWith("data:")) return u;
+    return SUPABASE_URL + "/storage/v1/object/public/ad-photos/" + u.replace(/^\/+/, "").replace(/^ad-photos\//, "");
+  }).filter(Boolean);
+}
+
+function waNumber(phone){
+  let d = String(phone || "").replace(/\D/g, "");
+  if(d.startsWith("00")) d = d.slice(2);
+  if(d.startsWith("09") && d.length === 10) d = "963" + d.slice(1);
+  else if(d.startsWith("05") && d.length === 11) d = "90" + d.slice(1);
+  return d;
+}
+
+function statusLabel(s){
+  return s === "approved" ? "معتمد" : s === "rejected" ? "مرفوض" : "قيد المراجعة";
+}
+
+function fmtDate(v){
+  if(!v) return "";
+  const d = new Date(v);
+  return isNaN(d) ? esc(v) : d.toLocaleString("ar", {dateStyle:"medium", timeStyle:"short"});
+}
+
+async function loadCounts(){
+  const c = await rpc("admin_counts", {p_code: adminCode});
+  $("nPending").textContent = c.pending ?? 0;
+  $("nApproved").textContent = c.approved ?? 0;
+  $("nRejected").textContent = c.rejected ?? 0;
+  $("nLost").textContent = c.lost_pending ?? 0;
+}
+
+async function loadList(){
+  hideMsg("panelMsg");
+  $("list").innerHTML = '<div class="card empty">عم حمّل...</div>';
+  if(currentTab === "lost"){
+    currentItems = await rpc("admin_list_lost_found", {p_code: adminCode, p_status: "all"}) || [];
+  } else {
+    currentItems = await rpc("admin_list_ads", {p_code: adminCode, p_status: currentTab}) || [];
+  }
+  render();
+}
+
+function render(){
+  const q = $("search").value.trim();
+  const items = currentItems.filter(a => !q || JSON.stringify(a).includes(q));
+  if(!items.length){
+    $("list").innerHTML = '<div class="card empty">ما في شي بهالقسم هلق.</div>';
+    return;
+  }
+  $("list").innerHTML = items.map(a => {
+    const photos = imageUrls(a.images);
+    const place = [a.governorate, a.city].filter(Boolean).join(" - ");
+    const price = (a.price !== null && a.price !== undefined && a.price !== "")
+      ? Number(a.price).toLocaleString("ar") + " " + esc(a.currency || "ل.س") : "";
+    const wa = waNumber(a.phone);
+    const isLost = currentTab === "lost";
+    return `
+    <article class="card ad">
+      <span class="badge ${esc(a.status || "pending")}">${statusLabel(a.status)}</span>
+      <h2>${esc(a.title || "بدون عنوان")}</h2>
+      ${photos.length ? `<div class="photos">${photos.map(u => `<img src="${esc(u)}" alt="صورة الإعلان" loading="lazy">`).join("")}</div>` : ""}
+      <div class="meta">
+        ${a.category ? `القسم: <strong>${esc(a.category)}</strong><br>` : ""}
+        ${a.type ? `النوع: <strong>${esc(a.type)}</strong><br>` : ""}
+        ${place ? `المكان: <strong>${esc(place)}</strong><br>` : ""}
+        ${price ? `السعر: <strong>${price}</strong><br>` : ""}
+        ${(a.seller_name || a.name) ? `الاسم: <strong>${esc(a.seller_name || a.name)}</strong><br>` : ""}
+        ${a.phone ? `الرقم: <strong dir="ltr">${esc(a.phone)}</strong><br>` : ""}
+        ${a.created_at ? `التاريخ: ${fmtDate(a.created_at)}<br>` : ""}
+        ${(!isLost && (a.views || a.whatsapp_clicks)) ? `المشاهدات: ${a.views || 0} • نقرات واتساب: ${a.whatsapp_clicks || 0}` : ""}
+      </div>
+      ${a.description ? `<div class="desc">${esc(a.description)}</div>` : ""}
+      ${a.phone ? `<div class="contact">
+        <a href="tel:${esc(a.phone)}">اتصال</a>
+        <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب المعلن</a>
+      </div>` : ""}
+      <div class="actions">
+        ${a.status !== "approved" ? `<button class="green" onclick="setStatus('${a.id}','approved')">✅ موافقة ونشر</button>` : ""}
+        ${a.status !== "rejected" ? `<button class="gray" onclick="setStatus('${a.id}','rejected')">رفض</button>` : ""}
+        ${a.status === "approved" ? `<button class="gray" onclick="setStatus('${a.id}','pending')">إيقاف النشر</button>` : ""}
+        ${a.status === "rejected" ? `<button class="gray" onclick="setStatus('${a.id}','pending')">إرجاع للمراجعة</button>` : ""}
+        <button class="red wide" onclick="delItem('${a.id}')">حذف نهائي</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+async function setStatus(id, status){
+  const words = {approved:"توافق وتنشر هالإعلان؟", rejected:"ترفض هالإعلان؟ ما رح يظهر عند الناس.", pending:"ترجّع هالإعلان لقيد المراجعة؟"};
+  if(!confirm(words[status] || "متأكد؟")) return;
+  try{
+    if(currentTab === "lost") await rpc("admin_set_lost_status", {p_code: adminCode, p_id: id, p_status: status});
+    else await rpc("admin_set_ad_status", {p_code: adminCode, p_id: id, p_status: status});
+    await loadCounts(); await loadList();
+    showMsg("panelMsg", status === "approved" ? "تمت الموافقة واننشر ✅" : "تم ✅", true);
+  }catch(e){ showMsg("panelMsg", friendlyError(e), false); }
+}
+
+async function delItem(id){
+  if(!confirm("حذف نهائي؟ ما في رجعة بعد الحذف.")) return;
+  try{
+    if(currentTab === "lost") await rpc("admin_delete_lost", {p_code: adminCode, p_id: id});
+    else await rpc("admin_delete_ad", {p_code: adminCode, p_id: id});
+    await loadCounts(); await loadList();
+    showMsg("panelMsg", "انحذف ✅", true);
+  }catch(e){ showMsg("panelMsg", friendlyError(e), false); }
+}
+
+async function enterPanel(){
+  await loadCounts();
+  $("loginBox").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  await loadList();
+}
+
+$("loginBtn").onclick = async () => {
+  const code = $("code").value.trim();
+  if(!code){ showMsg("loginMsg", "حط رمز الإدارة بالأول.", false); return; }
+  $("loginBtn").disabled = true;
+  hideMsg("loginMsg");
+  adminCode = code;
+  try{
+    await enterPanel();
+    sessionStorage.setItem("souqna_admin_code", adminCode);
+  }catch(e){
+    adminCode = "";
+    showMsg("loginMsg", friendlyError(e), false);
+  }finally{ $("loginBtn").disabled = false; }
+};
+
+$("code").addEventListener("keydown", e => { if(e.key === "Enter") $("loginBtn").click(); });
+
+$("logoutBtn").onclick = () => {
+  adminCode = "";
+  sessionStorage.removeItem("souqna_admin_code");
+  $("panel").classList.add("hidden");
+  $("loginBox").classList.remove("hidden");
+  $("code").value = "";
+};
+
+document.querySelectorAll(".tabs button").forEach(b => {
+  b.onclick = async () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    currentTab = b.dataset.tab;
+    try{ await loadList(); }catch(e){ showMsg("panelMsg", friendlyError(e), false); }
+  };
+});
+
+$("refreshBtn").onclick = async () => {
+  try{ await loadCounts(); await loadList(); }catch(e){ showMsg("panelMsg", friendlyError(e), false); }
+};
+$("search").addEventListener("input", render);
+
+if(adminCode){
+  enterPanel().catch(() => {
+    adminCode = "";
+    sessionStorage.removeItem("souqna_admin_code");
+  });
+}
+</script>
+</body>
+</html>
