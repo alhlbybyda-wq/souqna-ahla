@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سوقنا أحلى | منصة إعلانات مجانية في سوريا</title>
+<meta name="description" content="سوقنا أحلى، منصة إعلانات مجانية في سوريا. عقارات، سيارات، موبايلات، وظائف، خدمات، مفقودات وموجودات في كل المحافظات السورية.">
+<meta property="og:title" content="سوقنا أحلى | منصة إعلانات مجانية في سوريا">
+<meta property="og:description" content="انشر إعلانك مجاناً بعد التدقيق والموافقة، في كل المحافظات السورية.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f3ec;color:#17211c}
+header{background:linear-gradient(160deg,#0b3d2e,#116149);color:#fff;padding:28px 18px 22px;text-align:center;border-radius:0 0 26px 26px}
+h1{margin:0;font-size:42px}h1 .gold{color:#f2c14e}.sub{opacity:.92;margin-top:6px}
+.counters{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.counters span{background:rgba(255,255,255,.14);padding:8px 12px;border-radius:999px;font-size:14px}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+h2{margin:0 0 12px;color:#0b3d2e}
+input,textarea,.picker{width:100%;padding:14px;border:1.5px solid #d8d2c4;border-radius:12px;font:inherit;background:#fff;margin:6px 0;text-align:right}
+.picker{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 18px}
+.btn{background:#0b3d2e;color:#fff;width:100%;font-weight:700;margin-top:8px}
+.btn-gold{background:#f2c14e;color:#17211c;width:100%;font-weight:800;margin-top:8px}
+.btn-light{background:#eef3f0;color:#0b3d2e;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.chip{white-space:nowrap;background:#fff;border:1.5px solid #d8d2c4;padding:9px 14px;border-radius:999px}
+.chip.on{background:#0b3d2e;color:#fff;border-color:#0b3d2e}
+.empty{text-align:center;color:#667;padding:26px 10px;line-height:1.9}
+.ad{border:1.5px solid #eee5d2;border-radius:14px;padding:14px;margin:10px 0}
+.ad b{font-size:19px}.meta{color:#667;font-size:14px;margin-top:4px}.price{color:#0b3d2e;font-weight:800;margin-top:6px}
+label{font-weight:700;display:block;margin-top:10px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.7}
+.check input{width:auto;margin-top:6px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+nav button{background:#fff;border:1.5px solid #e3ddcf;font-weight:700;padding:12px 4px}
+.sheet-wrap{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:50}
+.sheet{position:absolute;bottom:0;right:0;left:0;background:#fff;border-radius:22px 22px 0 0;max-height:78vh;overflow:auto;padding:18px}
+.sheet button{display:block;width:100%;text-align:right;background:#f6f3ec;margin:7px 0;font-size:18px}
+.game{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.game button{font-size:30px;background:#0b3d2e;color:#fff;min-height:68px}
+.game button.open{background:#f2c14e}
+small{color:#667;line-height:1.8}ul{line-height:2}
+footer{text-align:center;color:#778;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>سوقنا <span class="gold">أحلى</span></h1>
+<div class="sub">منصة إعلانات مجانية في سوريا</div>
+<div class="counters">
+<span>👁 المشاهدات: <b id="views">0</b></span>
+<span>💬 نقرات الواتساب: <b id="waClicks">0</b></span>
+<span>👆 مجموع النقرات: <b id="allClicks">0</b></span>
+</div>
+</header>
+<main>
+<nav>
+<button onclick="go('ads')">🛍️ الإعلانات</button>
+<button onclick="go('publish')">➕ انشر إعلان</button>
+<button onclick="go('lost')">🔎 مفقودات</button>
+<button onclick="go('info')">⬇️ تنزيل ومعلومات</button>
+</nav>
+
+<section class="card" id="ads">
+<h2>الإعلانات المعتمدة</h2>
+<input id="search" placeholder="ابحث عن إعلان...">
+<button class="picker" id="govFilterBtn" type="button"><span id="govFilterText">كل المحافظات</span><span>⌄</span></button>
+<div class="chips" id="chips"></div>
+<div id="adsList"></div>
+</section>
+
+<section class="card" id="publish">
+<h2>انشر إعلانك مجاناً</h2>
+<small>الإعلان ما بيننشر لحاله أبداً. بيروح أولاً للتدقيق، وبعد الموافقة بيننشر لمدة 7 أيام.</small>
+<label>عنوان الإعلان</label><input id="adTitle" placeholder="مثال: موبايل سامسونج للبيع">
+<label>القسم</label>
+<button class="picker" type="button" onclick="pickCategory()"><span id="adCatText">اختر القسم</span><span>⌄</span></button>
+<label>المحافظة والمنطقة</label>
+<button class="picker" type="button" onclick="pickRegion()"><span id="adRegionText">اختر المحافظة والمنطقة</span><span>⌄</span></button>
+<label>السعر</label><input id="adPrice" placeholder="مثال: 100 دولار، أو قابل للتفاوض">
+<label>وصف الإعلان</label><textarea id="adDesc" rows="4" placeholder="اكتب التفاصيل بوضوح"></textarea>
+<label>رقمك للتواصل</label><input id="adPhone" inputmode="tel" placeholder="رقم سوري أو تركي">
+<label class="check"><input type="checkbox" id="adPolicy"><span>أوافق على سياسة الاستخدام، وأتحمل مسؤولية صحة الإعلان، وأعرف أن الإعلان يخضع للتدقيق قبل النشر.</span></label>
+<button class="btn" onclick="sendAd()">إرسال الإعلان للتدقيق عبر واتساب</button>
+</section>
+
+<section class="card" id="lost">
+<h2>مفقودات وموجودات</h2>
+<label>نوع البلاغ</label>
+<button class="picker" type="button" onclick="pickLostType()"><span id="lostTypeText">اختر: مفقود أو موجود</span><span>⌄</span></button>
+<label>شو الشي؟</label><input id="lostTitle" placeholder="مثال: مفتاح، محفظة، هاتف">
+<label>المحافظة والمنطقة</label>
+<button class="picker" type="button" onclick="pickLostRegion()"><span id="lostRegionText">اختر المحافظة والمنطقة</span><span>⌄</span></button>
+<label>التفاصيل</label><textarea id="lostDesc" rows="3" placeholder="وين وإمتى، وأي علامة مميزة بدون معلومات حساسة"></textarea>
+<label>رقمك للتواصل</label><input id="lostPhone" inputmode="tel" placeholder="رقم سوري أو تركي">
+<button class="btn" onclick="sendLost()">إرسال البلاغ للتدقيق عبر واتساب</button>
+</section>
+
+<section class="card">
+<h2>🎮 قسم الألعاب</h2>
+<p>لعبة ذاكرة خفيفة للتسلية. كبّس بطاقتين وطابق الصور.</p>
+<div class="game" id="game"></div>
+<button class="btn-light" style="width:100%;margin-top:10px" onclick="startGame()">لعبة جديدة</button>
+</section>
+
+<section class="card" id="info">
+<h2>تنزيل البرنامج ومعلومات</h2>
+<button class="btn-gold" onclick="installHelp()">اضغط هون لتنزيل البرنامج</button>
+<div id="installText"></div>
+<button class="btn-light" style="width:100%;margin-top:10px" onclick="shareSite()">مشاركة سوقنا أحلى</button>
+<h2 style="margin-top:22px">سياسة الاستخدام والسلامة</h2>
+<ul>
+<li>كل إعلان وبلاغ بيخضع للتدقيق، والإدارة إلها حق الموافقة أو الرفض أو الحذف.</li>
+<li>ممنوع الإعلانات المخالفة للقانون أو المضللة أو المكررة، وممنوع بيع الممنوعات.</li>
+<li>المعلن مسؤول عن صحة معلوماته وصوره وسعره.</li>
+<li>قابل البائع بمكان آمن، وافحص السلعة قبل الدفع، ولا تحوّل مالاً لشخص ما بتعرفه.</li>
+<li>مدة الإعلان المعتمد 7 أيام، وبعدها ممكن طلب تجديده.</li>
+<li>لا تنشر معلومات حساسة متل أرقام الهوية أو كلمات السر.</li>
+</ul>
+</section>
+</main>
+<footer>سوقنا أحلى © 2026</footer>
+
+<div class="sheet-wrap" id="sheetWrap" onclick="if(event.target===this)closeSheet()">
+<div class="sheet"><h2 id="sheetTitle"></h2><div id="sheetOptions"></div>
+<button class="btn-light" style="width:100%" onclick="closeSheet()">إغلاق</button></div>
+</div>
+
+<script>
+// الإعلانات المعتمدة فقط تنحط هون بعد موافقة الإدارة
+let APPROVED_ADS = [];
+
+const ADMIN_WA = "905364630675";
+
+const SUPABASE_URL = "https://tbomjhcimuianfvafomm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kg9D_ykeyXme2GYX0lMpIw_0qDbj8FF";
+async function supabaseApi(path,opt={}){
+ const r=await fetch(SUPABASE_URL+path,{...opt,headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",...(opt.headers||{})}});
+ const t=await r.text();
+ let data=null; try{data=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw new Error((data&&(data.message||data.hint||data.details))||t||("خطأ "+r.status));
+ return data;
+}
+function splitRegion(region){
+ const parts=String(region||"").split(" - ");
+ return {governorate:(parts.shift()||"").trim(),city:parts.join(" - ").trim()};
+}
+function parsePrice(text){
+ const raw=String(text||"").trim();
+ const latin=raw.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/,/g,"");
+ const m=latin.match(/\d+(?:\.\d+)?/);
+ return {price:m?Number(m[0]):null,currency:/دولار|\$/.test(raw)?"دولار":"ل.س",raw};
+}
+function escHtml(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const CATEGORIES = ["عقارات","سيارات","موبايلات","أثاث","أكل","ألبسة","أدوات","وظائف","خدمات ضرورية","ألعاب","مفقودات وموجودات"];
+const REGIONS = {
+"دمشق":["المزة","الشاغور","ركن الدين","دمر","برزة","القابون","جوبر","اليرموك"],
+"ريف دمشق":["دوما","حرستا","جرمانا","داريا","التل","قطنا","النبك","يبرود","الزبداني","صحنايا"],
+"حلب":["السكري","الفرقان","حلب الجديدة","صلاح الدين","الشعار","باب الفرج","منبج","الباب","اعزاز","عفرين"],
+"حمص":["الإنشاءات","الوعر","باب السباع","القصير","الرستن","تدمر","تلكلخ"],
+"حماة":["وسط المدينة","سلمية","مصياف","محردة","صوران","طيبة الإمام"],
+"اللاذقية":["المشروع","الرمل","جبلة","القرداحة","الحفة","كسب"],
+"طرطوس":["الكورنيش","بانياس","صافيتا","الدريكيش","الشيخ بدر","القدموس"],
+"إدلب":["وسط المدينة","سراقب","معرة النعمان","أريحا","جسر الشغور","سلقين","حارم"],
+"درعا":["وسط المدينة","نوى","إزرع","الصنمين","طفس","بصرى الشام","جاسم"],
+"السويداء":["وسط المدينة","شهبا","صلخد","القريا"],
+"القنيطرة":["وسط المدينة","خان أرنبة","جباتا الخشب","البعث"],
+"دير الزور":["وسط المدينة","الميادين","البوكمال","موحسن"],
+"الرقة":["وسط المدينة","الطبقة","تل أبيض","عين عيسى"],
+"الحسكة":["وسط المدينة","القامشلي","المالكية","رأس العين","عامودا","الدرباسية"]
+};
+let adCat="", adRegion="", lostType="", lostRegion="", filterCat="الكل", filterGov="كل المحافظات";
+const $=id=>document.getElementById(id);
+function go(id){$(id).scrollIntoView({behavior:"smooth"})}
+function bump(key){let n=(+localStorage.getItem(key)||0)+1;localStorage.setItem(key,n);return n}
+$("views").textContent=bump("souqna_views");
+$("waClicks").textContent=localStorage.getItem("souqna_wa")||0;
+document.addEventListener("click",()=>{$("allClicks").textContent=bump("souqna_clicks")});
+
+function openSheet(title,options,cb){
+ $("sheetTitle").textContent=title;$("sheetOptions").innerHTML="";
+ options.forEach(o=>{let b=document.createElement("button");b.textContent=o;b.onclick=()=>{closeSheet();cb(o)};$("sheetOptions").appendChild(b)});
+ $("sheetWrap").style.display="block";
+}
+function closeSheet(){$("sheetWrap").style.display="none"}
+function pickCategory(){openSheet("اختر القسم",CATEGORIES,v=>{adCat=v;$("adCatText").textContent=v})}
+function pickRegionFrom(cb){openSheet("اختر المحافظة",Object.keys(REGIONS),gov=>{
+ openSheet("اختر المنطقة في "+gov,REGIONS[gov],area=>cb(gov+" - "+area))})}
+function pickRegion(){pickRegionFrom(v=>{adRegion=v;$("adRegionText").textContent=v})}
+function pickLostRegion(){pickRegionFrom(v=>{lostRegion=v;$("lostRegionText").textContent=v})}
+function pickLostType(){openSheet("نوع البلاغ",["مفقود","موجود"],v=>{lostType=v;$("lostTypeText").textContent=v})}
+$("govFilterBtn").onclick=()=>openSheet("اختر المحافظة",["كل المحافظات",...Object.keys(REGIONS)],v=>{filterGov=v;$("govFilterText").textContent=v;renderAds()});
+
+["الكل",...CATEGORIES].forEach(c=>{
+ let b=document.createElement("button");b.className="chip"+(c==="الكل"?" on":"");b.textContent=c;
+ b.onclick=()=>{filterCat=c;document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderAds()};
+ $("chips").appendChild(b);
+});
+$("search").oninput=renderAds;
+function renderAds(){
+ const q=$("search").value.trim();
+ const list=APPROVED_ADS.filter(a=>
+  (filterCat==="الكل"||a.category===filterCat)&&
+  (filterGov==="كل المحافظات"||a.region.startsWith(filterGov))&&
+  (!q||(a.title+a.description).includes(q)));
+ $("adsList").innerHTML=list.length?list.map(a=>
+  `<div class="ad"><b>${escHtml(a.title)}</b><div class="meta">${escHtml(a.category)} | ${escHtml(a.region)}</div>
+   <p>${escHtml(a.description)}</p><div class="price">${escHtml(a.price||"")}</div>
+   <div class="meta">للتواصل: ${escHtml(a.phone||"")}</div></div>`).join("")
+  :`<div class="empty">لسه ما في إعلانات معتمدة بهالقسم.<br>كون أول واحد، وانشر إعلانك من تحت 👇</div>`;
+}
+renderAds();
+
+async function loadApprovedAds(){
+ let data;
+ try{data=await supabaseApi("/rest/v1/ads_public?select=*&order=created_at.desc&limit=100")}
+ catch(e){try{data=await supabaseApi("/rest/v1/ads?select=*&status=eq.approved&order=created_at.desc&limit=100")}catch(e2){return}}
+ APPROVED_ADS=(data||[]).map(a=>({
+  title:a.title||"إعلان",
+  category:a.category||"",
+  region:a.region||[a.governorate,a.city].filter(Boolean).join(" - "),
+  description:a.description||"",
+  price:(a.price!==null&&a.price!==undefined&&a.price!=="")?Number(a.price).toLocaleString("ar")+" "+(a.currency||"ل.س"):"",
+  phone:a.phone_hidden?"عبر إدارة سوقنا أحلى":(a.phone||"عبر إدارة سوقنا أحلى")
+ }));
+ renderAds();
+}
+loadApprovedAds();
+
+function waSend(text,waWindow){
+ $("waClicks").textContent=bump("souqna_wa");
+ const url="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(text);
+ if(waWindow&&!waWindow.closed)waWindow.location.href=url;else window.open(url,"_blank");
+}
+let sendingAd=false;
+async function sendAd(){
+ if(sendingAd)return;
+ if(!$("adTitle").value.trim()||!adCat||!adRegion||!$("adPhone").value.trim())
+  return alert("عبّي العنوان والقسم والمحافظة ورقمك بالأول");
+ if(!$("adPolicy").checked)return alert("لازم توافق على سياسة الاستخدام بالأول");
+ sendingAd=true;
+ const waWindow=window.open("","_blank");
+ const place=splitRegion(adRegion),priceInfo=parsePrice($("adPrice").value);
+ let description=$("adDesc").value.trim();
+ if(priceInfo.raw&&priceInfo.price===null)description=(description?description+"\n":"")+"السعر: "+priceInfo.raw;
+ const payload={
+  title:$("adTitle").value.trim(),description:description,category:adCat,
+  governorate:place.governorate,city:place.city,
+  price:priceInfo.price,currency:priceInfo.currency,
+  phone:$("adPhone").value.trim(),phone_hidden:true,images:[],status:"pending"
+ };
+ try{
+  await supabaseApi("/rest/v1/ads",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify(payload)});
+ }catch(e){
+  alert("تنبيه: الإعلان ما انحفظ بقاعدة البيانات هالمرة، بس رح يوصلك للإدارة واتساب.\n\n"+e.message);
+ }
+ sendingAd=false;
+ waSend(`طلب نشر إعلان في سوقنا أحلى للتدقيق\n\nالعنوان: ${$("adTitle").value}\nالقسم: ${adCat}\nالمحافظة والمنطقة: ${adRegion}\nالسعر: ${$("adPrice").value}\nالوصف: ${$("adDesc").value}\nرقم المعلن: ${$("adPhone").value}\n\nأوافق على سياسة الاستخدام.`,waWindow);
+}
+let sendingLost=false;
+async function sendLost(){
+ if(sendingLost)return;
+ if(!lostType||!$("lostTitle").value.trim()||!lostRegion||!$("lostPhone").value.trim())
+  return alert("عبّي نوع البلاغ والشي والمحافظة ورقمك بالأول");
+ sendingLost=true;
+ const waWindow=window.open("","_blank");
+ try{
+  await supabaseApi("/rest/v1/lost_found",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({
+   type:lostType,title:$("lostTitle").value.trim(),governorate:lostRegion,
+   description:$("lostDesc").value.trim(),phone:$("lostPhone").value.trim(),status:"pending"
+  })});
+ }catch(e){
+  alert("تنبيه: البلاغ ما انحفظ بقاعدة البيانات هالمرة، بس رح يوصلك للإدارة واتساب.\n\n"+e.message);
+ }
+ sendingLost=false;
+ waSend(`بلاغ ${lostType} في سوقنا أحلى للتدقيق\n\nالشي: ${$("lostTitle").value}\nالمحافظة والمنطقة: ${lostRegion}\nالتفاصيل: ${$("lostDesc").value}\nرقم التواصل: ${$("lostPhone").value}`,waWindow);
+}
+function installHelp(){
+ $("installText").innerHTML=`<ul>
+ <li><b>أندرويد كروم:</b> كبّس النقط الثلاث فوق، واختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li>
+ <li><b>آيفون سفاري:</b> كبّس زر المشاركة، واختر «إضافة إلى الشاشة الرئيسية».</li></ul>`;
+}
+async function shareSite(){
+ const data={title:"سوقنا أحلى",text:"سوقنا أحلى | منصة إعلانات مجانية في سوريا",url:location.href};
+ if(navigator.share)await navigator.share(data);
+ else{await navigator.clipboard.writeText(location.href);alert("انسخ الرابط، الصقه وابعته للناس")}
+}
+let first=null,lock=false;
+function startGame(){
+ const icons=["🍎","🚗","🏠","📱"];let cards=[...icons,...icons].sort(()=>Math.random()-.5);
+ first=null;lock=false;$("game").innerHTML="";
+ cards.forEach(icon=>{let b=document.createElement("button");b.textContent="؟";b.dataset.icon=icon;
+  b.onclick=()=>{if(lock||b.classList.contains("open"))return;b.textContent=icon;b.classList.add("open");
+   if(!first)first=b;else if(first.dataset.icon===icon)first=null;
+   else{lock=true;setTimeout(()=>{first.textContent="؟";b.textContent="؟";first.classList.remove("open");b.classList.remove("open");first=null;lock=false},700)}};
+  $("game").appendChild(b)});
+}
+startGame();
+</script>
+</body>
+</html>
